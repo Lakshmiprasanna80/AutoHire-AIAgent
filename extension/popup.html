@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AIAuto Hire</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <header class="header">
+      <div>
+        <h1>AIAuto Hire</h1>
+        <p class="subtitle">Fresher Job AI Agent</p>
+      </div>
+      <span id="tgBadge" class="badge badge-off">Offline</span>
+    </header>
+
+    <div id="errorBox" class="error hidden"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span id="jobsToday" class="stat-val">-</span>
+        <span class="stat-label">Collected Today</span>
+      </div>
+      <div class="stat-card highlight">
+        <span id="shortlistedToday" class="stat-val">-</span>
+        <span class="stat-label">Matches &ge;60%</span>
+      </div>
+      <div class="stat-card">
+        <span id="channelsCount" class="stat-val">-</span>
+        <span class="stat-label">Channels</span>
+      </div>
+      <div class="stat-card">
+        <span id="verifiedCount" class="stat-val">-</span>
+        <span class="stat-label">Verified Links</span>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <span>Resume: <strong id="resumeStatus">-</strong></span>
+      <span>Email: <strong>8:00 PM IST</strong></span>
+    </div>
+
+    <div class="actions">
+      <button id="openDashboardBtn" class="btn btn-primary">Open Full Dashboard</button>
+      <button id="sendDigestBtn" class="btn btn-secondary">Send Email Digest Now</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+import logging
+from contextlib import asynccontextmanager
+from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.triggers.cron import CronTrigger
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from zoneinfo import ZoneInfo
+
+from backend.app.api.routes import router as api_router
+from backend.app.config import get_settings
+from backend.app.database import SessionLocal, init_db
+from backend.app.services.pipeline import generate_and_send_daily_report
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger(__name__)
+settings = get_settings()
+_scheduler: BackgroundScheduler | None = None
+
+
+def _run_embedded_digest():
+    db = SessionLocal()
+    try:
+        logger.info("Running embedded daily 8:00 PM IST digest job...")
+        generate_and_send_daily_report(db, hours_back=24)
+    except Exception:
+        logger.exception("Embedded daily digest failed")
+    finally:
+        db.close()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    global _scheduler
+    init_db()
+    if settings.ENABLE_EMBEDDED_SCHEDULER:
+        tz = ZoneInfo(settings.TIMEZONE or "Asia/Kolkata")
+        _scheduler = BackgroundScheduler(timezone=tz)
+        _scheduler.add_job(
+            _run_embedded_digest,
+            CronTrigger(hour=settings.DAILY_EMAIL_HOUR, minute=settings.DAILY_EMAIL_MINUTE, timezone=tz),
+            id="daily_digest_ist",
+            replace_existing=True,
+        )
+        _scheduler.start()
+        logger.info(
+            "Embedded scheduler started for %02d:%02d %s",
+            settings.DAILY_EMAIL_HOUR,
+            settings.DAILY_EMAIL_MINUTE,
+            settings.TIMEZONE,
+        )
+    yield
+    if _scheduler:
+        _scheduler.shutdown(wait=False)
+
+
+app = FastAPI(
+    title="AIAuto Hire API",
+    description="AI-Powered Telegram Job Monitoring, Resume Matching, Official Link Verification & Daily Email Digest API",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router)
+
+
+@app.get("/")
+def root():
+    return {
+        "name": "AIAuto Hire API",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/api/health",
+    }

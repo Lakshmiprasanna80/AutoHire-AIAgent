@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIAuto Hire — Command Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>AIAuto Hire</h2>
+        <span>Fresher Job AI Agent</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-tab="overview">Overview</button>
+        <button class="nav-item" data-tab="matches">Matching Jobs (&ge;60%)</button>
+        <button class="nav-item" data-tab="all-jobs">All Analyzed Jobs</button>
+        <button class="nav-item" data-tab="resume">Resume Profile</button>
+        <button class="nav-item" data-tab="telegram">Telegram &amp; Channels</button>
+        <button class="nav-item" data-tab="reports">Daily Reports</button>
+        <button class="nav-item" data-tab="settings">Schedule &amp; Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="sidebarStatus" class="status-pill offline">Backend disconnected</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <h1 id="pageTitle">Overview</h1>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-outline">Refresh Data</button>
+          <button id="triggerEmailBtn" class="btn btn-primary">Send 8 PM Digest Now</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="cards-grid">
+          <div class="metric-card">
+            <span class="label">Jobs Collected</span>
+            <strong id="ovTotal">0</strong>
+            <small><span id="ovToday">0</span> today</small>
+          </div>
+          <div class="metric-card accent">
+            <span class="label">Matching Jobs (&ge;60%)</span>
+            <strong id="ovShortlisted">0</strong>
+            <small><span id="ovShortlistedToday">0</span> today</small>
+          </div>
+          <div class="metric-card">
+            <span class="label">Duplicates Removed</span>
+            <strong id="ovDuplicates">0</strong>
+            <small>Across channels</small>
+          </div>
+          <div class="metric-card">
+            <span class="label">Verified Official Links</span>
+            <strong id="ovVerified">0</strong>
+            <small>Direct company / ATS</small>
+          </div>
+          <div class="metric-card">
+            <span class="label">Rejected Jobs</span>
+            <strong id="ovRejected">0</strong>
+            <small>Experience / score filter</small>
+          </div>
+          <div class="metric-card">
+            <span class="label">Monitored Channels</span>
+            <strong id="ovChannels">0</strong>
+            <small id="ovTgText">Telegram offline</small>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Latest Matching Opportunities</h3>
+          <div id="overviewMatchesList" class="jobs-list"></div>
+        </div>
+      </section>
+
+      <!-- MATCHING JOBS -->
+      <section id="tab-matches" class="tab-panel">
+        <div class="panel">
+          <h3>Shortlisted Fresher Opportunities (Score &ge; 60%)</h3>
+          <div id="matchesList" class="jobs-list"></div>
+        </div>
+      </section>
+
+      <!-- ALL JOBS -->
+      <section id="tab-all-jobs" class="tab-panel">
+        <div class="panel">
+          <h3>All Analyzed Jobs (Including Rejected &amp; Duplicates)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Role</th>
+                  <th>Channel</th>
+                  <th>Score</th>
+                  <th>Experience</th>
+                  <th>Status</th>
+                  <th>Official Link</th>
+                </tr>
+              </thead>
+              <tbody id="allJobsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESUME -->
+      <section id="tab-resume" class="tab-panel">
+        <div class="panel">
+          <h3>Upload Resume (PDF)</h3>
+          <p class="muted">Upload your PDF resume. Skills, education, projects, experience, and graduation year are extracted automatically.</p>
+          <div class="upload-row">
+            <input type="file" id="resumeFile" accept="application/pdf" />
+            <button id="uploadResumeBtn" class="btn btn-primary">Upload &amp; Parse PDF</button>
+          </div>
+        </div>
+
+        <div class="panel" id="profilePanel">
+          <h3>Active Candidate Profile</h3>
+          <div id="profileDetails" class="muted">No resume uploaded yet.</div>
+        </div>
+      </section>
+
+      <!-- TELEGRAM -->
+      <section id="tab-telegram" class="tab-panel">
+        <div class="panel">
+          <h3>Telegram Account Status</h3>
+          <div id="telegramStatusBox" class="muted">Loading...</div>
+        </div>
+        <div class="panel">
+          <h3>Monitored IT Job Channels</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Channel Title</th>
+                  <th>Username</th>
+                  <th>Messages Collected</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="channelsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="panel">
+          <h3>Previous Daily Email Reports</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date (IST)</th>
+                  <th>Collected</th>
+                  <th>Duplicates</th>
+                  <th>Rejected</th>
+                  <th>Shortlisted</th>
+                  <th>Verified</th>
+                  <th>Recipient</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="panel">
+          <h3>Cloud Backend Connection (Extension)</h3>
+          <div class="form-grid">
+            <label>Backend API URL
+              <input type="url" id="cfgApiUrl" placeholder="http://localhost:8000" />
+            </label>
+            <label>API Secret Key (optional)
+              <input type="password" id="cfgApiKey" placeholder="Matches API_SECRET_KEY" />
+            </label>
+          </div>
+          <button id="saveConnBtn" class="btn btn-primary">Save Connection &amp; Reload</button>
+        </div>
+
+        <div class="panel">
+          <h3>Daily Email Schedule &amp; Matching Rules</h3>
+          <div class="form-grid">
+            <label>Recipient Email
+              <input type="email" id="setEmail" placeholder="you@gmail.com" />
+            </label>
+            <label>Minimum Match Score (%)
+              <input type="number" id="setMinScore" min="0" max="100" step="1" />
+            </label>
+            <label>Max Required Experience (Years)
+              <input type="number" id="setMaxExp" min="0" max="10" step="0.5" />
+            </label>
+            <label>Timezone
+              <input type="text" id="setTimezone" value="Asia/Kolkata" />
+            </label>
+            <label>Daily Email Hour (24h)
+              <input type="number" id="setHour" min="0" max="23" />
+            </label>
+            <label>Daily Email Minute
+              <input type="number" id="setMinute" min="0" max="59" />
+            </label>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="setEnabled" />
+            Enable daily 8:00 PM IST automated email digest
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="setRequireVerified" />
+            Only shortlist jobs with verified official company application links
+          </label>
+          <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="dashboard.js"></script>
+</body>
+</html>

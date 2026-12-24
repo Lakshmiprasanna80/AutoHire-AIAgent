@@ -1,0 +1,43 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Telegram Session & Auth (NEVER commit!)
+*.session
+*.session-journal
+session_string.txt
+telegram_session*
+
+# Personal Resumes & Uploads
+uploads/
+resumes/
+*.pdf
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+postgres_data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Archives & Logs
+*.log
+*.zip
+logs/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
