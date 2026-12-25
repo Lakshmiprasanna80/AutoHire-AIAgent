@@ -135,7 +135,10 @@ def test_experience_bounds_extraction():
     assert lo2 == 3.0
 
 
-def test_pipeline_deduplication_and_daily_report(db_session):
+def test_pipeline_deduplication_and_daily_report(db_session, monkeypatch):
+    from backend.app.config import get_settings
+    monkeypatch.setenv("EMAIL_PROVIDER", "console")
+    get_settings.cache_clear()
     db_session.add(
         CandidateProfile(
             full_name="Test Fresher",

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIAuto Hire — Telegram Job Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">AIAuto Hire</div>
+          <div class="brand-sub">Telegram job monitor</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" data-tab="resume">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          Resume Profile
+        </button>
+        <button class="nav-item" data-tab="channels">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          Telegram Channels
+        </button>
+        <button class="nav-item" data-tab="matches">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+          Job Matches
+        </button>
+        <button class="nav-item" data-tab="reports">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Email Reports
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="tgStatusPill" class="tg-pill offline">
+          <span class="dot"></span>
+          <span id="tgStatusText">Telegram disconnected</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="page-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="sub">Live overview of your AI job monitoring agent</p>
+          </div>
+          <button id="refreshAllBtn" class="btn btn-ghost">Refresh</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            </div>
+            <div class="kpi-value" id="kpiCollected">0</div>
+            <div class="kpi-label">Jobs collected</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="9 12 11.5 14.5 16 9.5"></polyline></svg>
+            </div>
+            <div class="kpi-value" id="kpiShortlisted">0</div>
+            <div class="kpi-label">Shortlisted (60%+)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon purple">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div class="kpi-value" id="kpiVerified">0</div>
+            <div class="kpi-label">Verified apply links</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </div>
+            <div class="kpi-value" id="kpiChannels">0</div>
+            <div class="kpi-label">Channels monitored</div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <h3>Jobs collected &mdash; last 7 days</h3>
+            <span class="pill-muted" id="chartTotalBadge">0 total</span>
+          </div>
+          <div id="weeklyChart" class="weekly-chart"></div>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Top recent matches</h3>
+              <button class="link-btn" id="viewAllMatchesBtn">View all &rarr;</button>
+            </div>
+            <div id="topMatchesList" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Agent activity</h3>
+            </div>
+            <div id="agentActivityList" class="activity-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RESUME PROFILE -->
+      <section id="tab-resume" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Resume Profile</h1>
+            <p class="sub">Your structured profile powers every job match the AI makes</p>
+          </div>
+        </div>
+
+        <div class="card upload-dropzone" id="dropzone">
+          <div class="upload-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </div>
+          <h3>Upload your resume (PDF)</h3>
+          <p class="sub">Skills, education and graduation year are extracted automatically</p>
+          <input type="file" id="resumeInput" accept="application/pdf" hidden />
+          <button id="choosePdfBtn" class="btn btn-emerald">Choose PDF</button>
+        </div>
+
+        <div id="resumeProfileCard" class="card hidden">
+          <div class="card-header">
+            <h3>Extracted Candidate Profile</h3>
+            <span class="badge-emerald" id="profileExpBadge">Fresher (0 yrs)</span>
+          </div>
+          <div id="resumeProfileBody"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TELEGRAM CHANNELS -->
+      <section id="tab-channels" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Telegram Channels</h1>
+            <p class="sub" id="channelsSubtitle">0 of 0 joined channels are being monitored</p>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="channelSearch" placeholder="Search channels..." />
+        </div>
+
+        <div id="channelsGrid" class="channels-grid"></div>
+      </section>
+
+      <!-- TAB 4: JOB MATCHES -->
+      <section id="tab-matches" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Job Matches</h1>
+            <p class="sub">Every Telegram job analyzed against your resume &mdash; minimum <span id="minScoreLabel">60</span>% match</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <span class="filter-icon">&#9776;</span>
+          <button class="filter-pill active" data-filter="shortlisted">Shortlisted</button>
+          <button class="filter-pill" data-filter="eligible">Eligible</button>
+          <button class="filter-pill" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="rejected">Rejected</button>
+        </div>
+
+        <div id="jobMatchesList" class="matches-stack"></div>
+      </section>
+
+      <!-- TAB 5: EMAIL REPORTS -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Email Reports</h1>
+            <p class="sub" id="reportsSubtitle">0 daily reports sent, 0 jobs delivered so far</p>
+          </div>
+          <button id="sendReportNowBtn" class="btn btn-emerald">Send Digest Now</button>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Daily report history</h3>
+            </div>
+            <div id="reportHistoryList" class="stack-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Processing log</h3>
+            </div>
+            <div id="processingLogList" class="activity-list scroll-log"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>Settings</h1>
+            <p class="sub">Delivery schedule and matching rules</p>
+          </div>
+        </div>
+
+        <div class="card toggle-card">
+          <div class="toggle-left">
+            <div class="kpi-icon emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="5" width="22" height="14" rx="7"></rect><circle cx="16" cy="12" r="3"></circle></svg>
+            </div>
+            <div>
+              <div class="toggle-title">Agent active</div>
+              <div class="sub">Pause or resume daily email delivery and automated matching</div>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setAgentActive" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <h3 class="mb-14">Daily email report</h3>
+            <label class="field">
+              <span>Delivery email address</span>
+              <input type="email" id="setEmail" placeholder="you@example.com" />
+            </label>
+            <label class="field">
+              <span>Delivery time (IST)</span>
+              <select id="setDeliveryTime">
+                <option value="20:00">20:00 IST (8:00 PM)</option>
+                <option value="19:00">19:00 IST (7:00 PM)</option>
+                <option value="21:00">21:00 IST (9:00 PM)</option>
+                <option value="09:00">09:00 IST (9:00 AM)</option>
+              </select>
+            </label>
+            <p class="hint">Scheduler runs in the Asia/Kolkata timezone. Default 20:00 (8 PM).</p>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-14">Matching rules</h3>
+            <div class="field">
+              <span>Minimum match score &mdash; <strong id="sliderScoreVal">60</strong>%</span>
+              <input type="range" id="setMinScore" min="30" max="95" step="5" value="60" class="range-input" />
+              <p class="hint">Jobs below this score are rejected even if eligible.</p>
+            </div>
+            <label class="field">
+              <span>Maximum experience accepted (years)</span>
+              <input type="number" id="setMaxExp" min="0" max="10" step="0.5" value="1" />
+              <p class="hint">Jobs requiring more than this are marked ineligible. Mandatory requirement failures always override the match score.</p>
+            </label>
+            <label class="check-inline">
+              <input type="checkbox" id="setRequireVerified" />
+              <span>Only shortlist jobs with verified official company links</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="mb-10">API Authentication (Optional)</h3>
+          <label class="field">
+            <span>API Secret Key (only needed if API_SECRET_KEY is set on backend)</span>
+            <input type="password" id="setApiKey" placeholder="Leave blank if running locally without API_SECRET_KEY" />
+          </label>
+        </div>
+
+        <div class="settings-footer">
+          <button id="saveSettingsBtn" class="btn btn-emerald">Save settings</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Original Telegram Message Modal -->
+  <div id="msgModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Original Telegram Message</h3>
+        <button id="closeModalBtn" class="btn btn-ghost">Close</button>
+      </div>
+      <pre id="modalBody" class="modal-body"></pre>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

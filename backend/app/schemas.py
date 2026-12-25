@@ -79,6 +79,8 @@ class JobPostingOut(BaseModel):
     company_name: str
     job_title: str
     location: str
+    job_description: str = ""
+    source_message_text: str = ""
     required_skills: List[str] = []
     preferred_skills: List[str] = []
     mandatory_requirements: List[str] = []

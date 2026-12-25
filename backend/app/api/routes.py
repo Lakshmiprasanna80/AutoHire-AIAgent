@@ -238,6 +238,17 @@ def list_telegram_channels(db: Session = Depends(get_db)):
     return db.query(TelegramChannel).order_by(TelegramChannel.messages_collected.desc(), TelegramChannel.title.asc()).all()
 
 
+@router.patch("/telegram/channels/{channel_id}/toggle", response_model=TelegramChannelOut, dependencies=[Depends(verify_api_key)])
+def toggle_telegram_channel(channel_id: str, db: Session = Depends(get_db)):
+    ch = db.query(TelegramChannel).filter(TelegramChannel.channel_id == channel_id).first()
+    if not ch:
+        raise HTTPException(status_code=404, detail="Channel not found.")
+    ch.is_monitored = not bool(ch.is_monitored)
+    db.commit()
+    db.refresh(ch)
+    return ch
+
+
 # --- Jobs Endpoints ---
 @router.post("/jobs/ingest", response_model=JobPostingOut, dependencies=[Depends(verify_api_key)])
 def ingest_job(payload: JobIngestIn, db: Session = Depends(get_db)):

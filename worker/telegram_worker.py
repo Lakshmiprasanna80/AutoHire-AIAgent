@@ -10,6 +10,7 @@ import asyncio
 import logging
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List
 import httpx
 from dotenv import load_dotenv
@@ -164,10 +165,57 @@ async def discover_channels(tg_client: TelegramClient) -> tuple[List[int], List[
     return channel_ids, channel_meta
 
 
-async def heartbeat_loop(http_client: httpx.AsyncClient, account_name: str, channels: List[Dict]):
+async def backfill_recent_messages(
+    tg_client: TelegramClient,
+    http_client: httpx.AsyncClient,
+    channel_ids: List[int],
+    channel_name_map: Dict[str, str],
+    hours: int = 24,
+):
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
+    collected = 0
+    for cid in channel_ids:
+        cname = channel_name_map.get(str(cid), str(cid))
+        try:
+            async for msg in tg_client.iter_messages(cid, limit=15):
+                if not msg or not msg.date:
+                    continue
+                msg_dt = msg.date if msg.date.tzinfo else msg.date.replace(tzinfo=timezone.utc)
+                if msg_dt < cutoff:
+                    break
+                text = msg.raw_text or ""
+                if is_job_related(text):
+                    await forward_job_message(http_client, str(cid), cname, str(msg.id), text)
+                    collected += 1
+        except Exception as exc:
+            logger.warning("Backfill skipped for %s: %s", cname, exc)
+    logger.info("24h backfill complete: submitted %d job messages.", collected)
+
+
+async def heartbeat_loop(
+    tg_client: TelegramClient,
+    http_client: httpx.AsyncClient,
+    account_name: str,
+    monitored_ids: set,
+    channel_name_map: Dict[str, str],
+    channel_meta_ref: List[Dict],
+):
+    cycle = 0
     while True:
-        await send_heartbeat(http_client, account_name, channels, connected=True)
         await asyncio.sleep(180)  # every 3 minutes
+        cycle += 1
+        if cycle % 5 == 0:  # re-discover newly joined channels every 15 minutes
+            try:
+                new_ids, new_meta = await discover_channels(tg_client)
+                monitored_ids.clear()
+                monitored_ids.update(new_ids)
+                channel_name_map.clear()
+                channel_name_map.update({c["channel_id"]: c["title"] for c in new_meta})
+                channel_meta_ref[:] = new_meta
+                logger.info("Refreshed Telegram channels: now monitoring %d channels.", len(monitored_ids))
+            except Exception as exc:
+                logger.warning("Channel refresh failed: %s", exc)
+        await send_heartbeat(http_client, account_name, channel_meta_ref, connected=True)
 
 
 async def run_worker():
@@ -191,14 +239,20 @@ async def run_worker():
         logger.info("Connected to Telegram as %s", account_name)
 
         channel_ids, channel_meta = await discover_channels(tg_client)
+        monitored_ids = set(channel_ids)
         channel_name_map = {c["channel_id"]: c["title"] for c in channel_meta}
-        logger.info("Monitoring %d Telegram channels (max %d).", len(channel_ids), TELEGRAM_MAX_CHANNELS)
+        logger.info("Monitoring %d Telegram channels (max %d).", len(monitored_ids), TELEGRAM_MAX_CHANNELS)
 
         await send_heartbeat(http_client, account_name, channel_meta, connected=True)
-        hb_task = asyncio.create_task(heartbeat_loop(http_client, account_name, channel_meta))
+        hb_task = asyncio.create_task(
+            heartbeat_loop(tg_client, http_client, account_name, monitored_ids, channel_name_map, channel_meta)
+        )
+        asyncio.create_task(backfill_recent_messages(tg_client, http_client, channel_ids, channel_name_map, hours=24))
 
-        @tg_client.on(events.NewMessage(chats=channel_ids if channel_ids else None))
+        @tg_client.on(events.NewMessage())
         async def handle_new_message(event):
+            if event.chat_id not in monitored_ids:
+                return
             text = event.raw_text or ""
             if not is_job_related(text):
                 return
