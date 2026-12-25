@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -21,6 +23,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 settings = get_settings()
 _scheduler: BackgroundScheduler | None = None
+_worker_task: asyncio.Task | None = None
 
 
 def _run_embedded_digest():
@@ -36,7 +39,7 @@ def _run_embedded_digest():
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    global _scheduler
+    global _scheduler, _worker_task
     init_db()
     if settings.ENABLE_EMBEDDED_SCHEDULER:
         tz = ZoneInfo(settings.TIMEZONE or "Asia/Kolkata")
@@ -54,7 +57,18 @@ async def lifespan(_app: FastAPI):
             settings.DAILY_EMAIL_MINUTE,
             settings.TIMEZONE,
         )
+    if settings.ENABLE_EMBEDDED_WORKER:
+        port = os.getenv("PORT", str(settings.APP_PORT))
+        os.environ.setdefault("BACKEND_API_URL", f"http://127.0.0.1:{port}")
+        try:
+            from worker.telegram_worker import run_worker
+            _worker_task = asyncio.create_task(run_worker())
+            logger.info("Embedded Telegram worker started.")
+        except Exception:
+            logger.exception("Failed to start embedded Telegram worker")
     yield
+    if _worker_task:
+        _worker_task.cancel()
     if _scheduler:
         _scheduler.shutdown(wait=False)
 

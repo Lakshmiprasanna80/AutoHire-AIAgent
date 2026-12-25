@@ -1,4 +1,5 @@
-# Render Blueprint - 24/7 Cloud Deployment (Backend + Worker + Scheduler + PostgreSQL)
+# Render Blueprint - 100% FREE TIER ($0/month, no credit card)
+# Combines Backend API + Frontend + Telegram Worker + 8:00 PM IST Scheduler into one Free Web Service + Free PostgreSQL.
 databases:
   - name: aiautohire-db
     plan: free
@@ -6,13 +7,12 @@ databases:
     user: aiautohire
 
 services:
-  # 1. FastAPI Backend API
   - type: web
     name: aiautohire-backend
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
     envVars:
       - key: APP_ENV
@@ -23,72 +23,37 @@ services:
         fromDatabase:
           name: aiautohire-db
           property: connectionString
-      - key: API_SECRET_KEY
-        generateValue: true
+      - key: ENABLE_EMBEDDED_SCHEDULER
+        value: "true"
+      - key: ENABLE_EMBEDDED_WORKER
+        value: "true"
       - key: MIN_MATCH_SCORE
         value: "60"
       - key: MAX_REQUIRED_EXPERIENCE_YEARS
         value: "1.0"
-      - key: LLM_PROVIDER
-        value: openai
-      - key: LLM_API_KEY
-        sync: false
-      - key: LLM_MODEL
-        value: gpt-4o-mini
-      - key: EMAIL_PROVIDER
-        value: resend
-      - key: RESEND_API_KEY
-        sync: false
-      - key: EMAIL_FROM
-        sync: false
-      - key: EMAIL_TO
-        sync: false
-
-  # 2. Persistent Telegram Monitoring Worker
-  - type: worker
-    name: aiautohire-telegram-worker
-    runtime: docker
-    dockerfilePath: ./worker/Dockerfile
-    dockerContext: .
-    plan: starter
-    envVars:
-      - key: BACKEND_API_URL
-        fromService:
-          type: web
-          name: aiautohire-backend
-          property: hostport
-      - key: API_SECRET_KEY
-        fromService:
-          type: web
-          name: aiautohire-backend
-          envVarKey: API_SECRET_KEY
+      - key: TELEGRAM_MAX_CHANNELS
+        value: "100"
       - key: TELEGRAM_API_ID
         sync: false
       - key: TELEGRAM_API_HASH
         sync: false
       - key: TELEGRAM_STRING_SESSION
         sync: false
-      - key: TELEGRAM_MAX_CHANNELS
-        value: "100"
-
-  # 3. Daily 8:00 PM IST Email Scheduler (14:30 UTC)
-  - type: cron
-    name: aiautohire-daily-digest
-    runtime: docker
-    dockerfilePath: ./scheduler/Dockerfile
-    dockerContext: .
-    schedule: "30 14 * * *"
-    dockerCommand: python scheduler/daily_scheduler.py --run-once
-    envVars:
-      - key: BACKEND_API_URL
-        fromService:
-          type: web
-          name: aiautohire-backend
-          property: hostport
-      - key: API_SECRET_KEY
-        fromService:
-          type: web
-          name: aiautohire-backend
-          envVarKey: API_SECRET_KEY
-      - key: TIMEZONE
-        value: Asia/Kolkata
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_TO
+        sync: false
+      - key: LLM_API_KEY
+        sync: false

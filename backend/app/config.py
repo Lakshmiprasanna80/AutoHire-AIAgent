@@ -50,8 +50,9 @@ class Settings(BaseSettings):
     SMTP_USE_TLS: bool = True
     RESEND_API_KEY: str = ""
 
-    # Internal embedded scheduler (disable if running separate scheduler service)
+    # Internal embedded scheduler & worker (for single-container Free Tier deployment)
     ENABLE_EMBEDDED_SCHEDULER: bool = False
+    ENABLE_EMBEDDED_WORKER: bool = False
 
     # HTTP scraping
     HTTP_TIMEOUT_SECONDS: float = 15.0
